@@ -53,7 +53,8 @@ Enter the token in **Variables** (one per line: `NAME=value`) and click **Check 
 
 ### Settings
 
-**⚙ Settings** chooses the interface language: **English** (the default) or **Русский**. The change applies right away, to the window and the tray menu, and is saved in `settings.json` next to the exe.
+- **Language**: **English** (the default) or **Русский**. The change applies right away, to the window and the tray menu, and is saved in `settings.json` next to the exe.
+- **Start with Windows**: the manager starts when you sign in, straight to the tray, without opening the window. It adds a `BotManager` entry to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (no admin rights needed), so it also shows up in Task Manager → Startup apps, where it can be turned off too. If you move the exe, open it once from the new place and it updates the entry by itself.
 
 ### Tray
 
@@ -78,6 +79,7 @@ Run `.\build.ps1`. It installs PyInstaller and the dependencies into Python 3.13
 
 ```
 app.py             window (Tkinter): bot list, log, Settings, adding and editing a bot
+autostart.py       Start with Windows: the entry in the registry's Run key
 core.py            core: bots.json, starting and stopping processes, auto-detection, token check
 i18n.py            interface strings in English and Russian, language saved in settings.json
 tray.py            tray icon (pystray) and its menu
@@ -91,4 +93,4 @@ requirements.txt   dependencies for running from source
 - Windows only: processes are started with Windows flags, and a venv is looked up in `Scripts\python.exe`.
 - Tokens are stored in `bots.json` as plain text. Don't share this file (it's already excluded in `.gitignore`).
 - Only bots started by the manager are tracked: a bot started by hand from a console won't show as running. The same token in two places gives error 409.
-- Bots don't start automatically when Windows starts.
+- The manager can start with Windows, but the bots themselves don't start automatically: start them from the tray menu.

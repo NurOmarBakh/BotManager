@@ -93,6 +93,12 @@ STRINGS: Dict[str, tuple] = {
     # app settings
     "settings_title": ("Settings", "Параметры"),
     "language": ("Language", "Язык"),
+    "autostart": ("Start with Windows", "Запускать вместе с Windows"),
+    "autostart_hint": ("The manager starts in the tray when you sign in to Windows, without opening the window. "
+                       "It can also be turned off in Task Manager → Startup apps.",
+                       "Менеджер запускается в трее при входе в Windows, без открытия окна. "
+                       "Выключить можно и в Диспетчере задач → Автозагрузка."),
+    "autostart_failed": ("Couldn't change autostart: {err}", "Не получилось изменить автозапуск: {err}"),
     "save": ("Save", "Сохранить"),
     "cancel": ("Cancel", "Отмена"),
     # bot dialog

@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import queue
 import re
+import sys
 import threading
 import time
 import tkinter as tk
@@ -11,6 +12,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from typing import Dict, List, Optional
 
+import autostart
 import core
 import i18n
 from core import Bot, Manager
@@ -39,8 +41,10 @@ def fmt_uptime(sec: Optional[float]) -> str:
 
 
 class App(tk.Tk):
-    def __init__(self) -> None:
+    def __init__(self, start_in_tray: bool = False) -> None:
         super().__init__()
+        if start_in_tray:  # автозапуск с Windows: сразу в трей, без мелькания окна
+            self.withdraw()
         self.geometry("1120x680")
         self.minsize(900, 460)
         self.mgr = Manager()
@@ -62,6 +66,11 @@ class App(tk.Tk):
             self.tray = tray.Tray(self)
         except Exception:  # без трея утилита работает как раньше
             self.tray = None
+        if start_in_tray:
+            if self.tray:
+                self._hint_shown = True  # человек сам выбрал автозапуск в трей, подсказка не нужна
+            else:
+                self.deiconify()  # трея нет — иначе окно было бы не открыть
         self.protocol("WM_DELETE_WINDOW", self.on_window_close)
         self.refresh()
         self.update_log(force=True)
@@ -180,8 +189,16 @@ class App(tk.Tk):
 
     def app_settings(self) -> None:
         dlg = SettingsDialog(self)
-        if dlg.result and dlg.result != i18n.lang():
-            i18n.set_lang(dlg.result)
+        if not dlg.result:
+            return
+        language, start_with_windows = dlg.result
+        if start_with_windows != autostart.is_enabled():
+            try:
+                autostart.set_enabled(start_with_windows)
+            except OSError as e:
+                messagebox.showerror(t("error"), t("autostart_failed", err=e), parent=self)
+        if language != i18n.lang():
+            i18n.set_lang(language)
             self.rebuild()
 
     # ---------- обновление ----------
@@ -512,11 +529,11 @@ def _center(dlg: tk.Toplevel, app: tk.Tk) -> None:
 
 
 class SettingsDialog(tk.Toplevel):
-    """Параметры приложения: язык интерфейса. result — код языка или None, если отменили."""
+    """Параметры приложения: язык и автозапуск. result — (код языка, автозапуск) или None, если отменили."""
 
     def __init__(self, app: App) -> None:
         super().__init__(app)
-        self.result: Optional[str] = None
+        self.result: Optional[tuple] = None
         self.title(t("settings_title"))
         self.transient(app)
         self.resizable(False, False)
@@ -529,8 +546,14 @@ class SettingsDialog(tk.Toplevel):
         self.cb.current(self._codes.index(i18n.lang()))
         self.cb.grid(row=0, column=1, sticky="ew")
 
+        self.v_autostart = tk.BooleanVar(value=autostart.is_enabled())
+        ttk.Checkbutton(f, text=t("autostart"), variable=self.v_autostart).grid(
+            row=1, column=0, columnspan=2, sticky="w", pady=(14, 0))
+        ttk.Label(f, text=t("autostart_hint"), style="Hint.TLabel", wraplength=340, justify="left").grid(
+            row=2, column=0, columnspan=2, sticky="w", pady=(4, 0))
+
         btns = ttk.Frame(f)
-        btns.grid(row=1, column=0, columnspan=2, sticky="e", pady=(16, 0))
+        btns.grid(row=3, column=0, columnspan=2, sticky="e", pady=(16, 0))
         ttk.Button(btns, text=t("cancel"), command=self.destroy).pack(side="right")
         ttk.Button(btns, text=t("save"), command=self.ok).pack(side="right", padx=6)
 
@@ -541,7 +564,7 @@ class SettingsDialog(tk.Toplevel):
         self.wait_window()
 
     def ok(self) -> None:
-        self.result = self._codes[self.cb.current()]
+        self.result = (self._codes[self.cb.current()], self.v_autostart.get())
         self.destroy()
 
 
@@ -763,7 +786,8 @@ def main() -> None:
         messagebox.showinfo("Bot Manager", t("already_running"))
         root.destroy()
         return
-    App().mainloop()
+    autostart.refresh()
+    App(start_in_tray=autostart.TRAY_ARG in sys.argv[1:]).mainloop()
 
 
 if __name__ == "__main__":
