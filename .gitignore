@@ -1,0 +1,16 @@
+# Сборка PyInstaller
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Данные менеджера: в bots.json токены открытым текстом
+bots.json
+logs/
+*.log
+.env
