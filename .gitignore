@@ -11,6 +11,7 @@ venv/
 
 # Данные менеджера: в bots.json токены открытым текстом
 bots.json
+settings.json
 logs/
 *.log
 .env

@@ -1,87 +1,94 @@
 # Bot Manager
 
-Небольшое приложение для Windows, которое запускает и останавливает Telegram-ботов на Python из одного окна.
+A small Windows app that starts and stops your Python Telegram bots from one window.
 
-Не нужно держать по консоли на каждого бота: менеджер запускает их в фоне без окон и показывает:
+No need to keep a console open for every bot: the manager runs them in the background without windows and shows:
 
-- **статус**: работает бот, остановлен или упал (и с каким кодом)
-- **Telegram**: рабочий ли токен (`getMe`) и не запущен ли тот же бот где-то ещё (ошибка 409)
-- **лог**: всё, что бот выводит, с обновлением в реальном времени
+- **status**: whether a bot is running, stopped or crashed (and with what exit code)
+- **Telegram**: whether the token works (`getMe`) and whether the same bot is already running somewhere else (error 409)
+- **log**: everything the bot prints, updated live
 
-Окно сворачивается в трей, а боты продолжают работать. Если бот падает, приходит уведомление Windows.
+The window minimizes to the tray and the bots keep running. If a bot crashes, you get a Windows notification.
 
-## Скачать и попробовать
+The interface is in English by default; Russian can be chosen in **⚙ Settings**.
 
-1. Скачайте `BotManager.exe` из [последнего релиза](https://github.com/NurOmarBakh/BotManager/releases). Установка и Python для самого менеджера не нужны, нужна Windows 10 или 11 (64-бит). Сами боты запускаются тем Python, который установлен у вас.
-2. Запустите его. У exe нет цифровой подписи, поэтому Windows может показать **«Система Windows защитила ваш компьютер»**: нажмите **Подробнее**, затем **Выполнить в любом случае**. Некоторые антивирусы по ошибке реагируют на приложения, собранные PyInstaller.
-3. Нажмите **＋ Добавить бота**, выберите папку с ботом, впишите токен и нажмите **Запустить**. Подробнее в разделе [Использование](#использование).
+## Download and try it
 
-Все данные остаются на вашем компьютере: `bots.json` (список ботов и их переменные) и папка `logs\` лежат рядом с exe. Если переносите exe, переносите их вместе с ним. Менеджер обращается только к `api.telegram.org`, когда проверяет токен.
+1. Download `BotManager.exe` from the [latest release](https://github.com/NurOmarBakh/BotManager/releases). No installation or Python is needed for the manager itself; it needs Windows 10 or 11, 64-bit. Your bots run with the Python installed on your PC.
+2. Run it. The exe isn't code-signed, so Windows may show **"Windows protected your PC"**: click **More info**, then **Run anyway**. Some antivirus tools also flag apps packaged with PyInstaller by mistake.
+3. Click **＋ Add bot**, choose the bot's folder, enter the token and click **▶ Start**. See [Usage](#usage) for details.
 
-**Как удалить:** в трее выберите **Выход** и остановите ботов, затем удалите `BotManager.exe`, `bots.json` и папку `logs\`.
+Everything stays on your PC: `bots.json` (the bot list and their variables), `settings.json` (the interface language) and the `logs\` folder are kept next to the exe. If you move the exe, move them with it. The manager only contacts `api.telegram.org`, to check tokens.
 
-**Нашли ошибку или есть идея?** Откройте [issue](https://github.com/NurOmarBakh/BotManager/issues) и укажите версию Windows и что вы делали.
+**To remove it:** choose **Exit** in the tray menu and stop the bots, then delete `BotManager.exe`, `bots.json`, `settings.json` and the `logs\` folder.
 
-## Использование
+**Found a bug or have an idea?** Open an [issue](https://github.com/NurOmarBakh/BotManager/issues) and include your Windows version and what you did.
 
-Нужна Windows 10 или 11. `dist\BotManager.exe` работает без Python. Для запуска из исходников нужен Python 3.9+ и три пакета: `pip install -r requirements.txt` (`psutil` следит за процессами ботов, `pystray` и `pillow` рисуют иконку в трее).
+## Usage
 
-### Окно
+Requires Windows 10 or 11. `dist\BotManager.exe` runs without Python. Running from source needs Python 3.9+ and three packages: `pip install -r requirements.txt` (`psutil` watches the bots' processes, `pystray` and `pillow` draw the tray icon).
 
-Запустите `BotManager.exe` или `py app.py` из папки проекта. Сверху список ботов, снизу лог выбранного бота, в строке состояния — сколько ботов запущено и где лежат настройки.
+### Window
 
-| Колонка | Значения |
+Start `BotManager.exe`, or run `py app.py` from the project folder. The bot list is at the top, the selected bot's log at the bottom, and the status bar shows how many bots are running and where the settings are kept.
+
+| Column | Values |
 |---|---|
-| Статус | ● Работает · ○ Остановлен · ✕ Упал (код N): причина видна в логе |
-| Telegram | ✓ @username: токен рабочий · ✕ неверный токен · ⚠ 409: тот же бот запущен где-то ещё |
+| Status | ● Running · ○ Stopped · ✕ Crashed (code N): the reason is in the log |
+| Telegram | ✓ @username: the token works · ✕ invalid token · ⚠ 409: the same bot is running somewhere else |
 
-- **Кнопки сверху**: **＋ Добавить бота**, **Запустить все**, **Остановить все**.
-- **Правый клик по боту**: Запустить, Остановить, Перезапустить, Проверить токен, Настройки…, Открыть папку, Открыть файл лога, Удалить из списка.
-- **Лог**: **Очистить** стирает файл лога выбранного бота, **Открыть файл лога** открывает его целиком.
+- **Toolbar**: **＋ Add bot**, **▶ Start**, **■ Stop**, **⟳ Restart**, **✎ Bot settings**, **Remove**, and on the right **Start all**, **Stop all**, **⚙ Settings**.
+- **Right-click a bot**: Start, Stop, Restart, Check token, Settings…, Open folder, Open log file, Remove from list. Double-click opens the bot's settings.
+- **Log**: **Clear** empties the selected bot's log file, **Open log file** opens it in full.
 
-### Добавление бота
+### Adding a bot
 
-Нажмите **＋ Добавить бота** и выберите папку с ботом. Менеджер сам определит:
+Click **＋ Add bot** and choose the bot's folder. The manager detects:
 
-- **файл запуска**: `bot.py`, `main.py`, `app.py`, `run.py`, пакет с `__main__.py` (запуск как `-m bot.main`) или файл, в котором вызывается `run_polling`/`start_polling`;
-- **Python**: `venv`/`.venv` в папке бота или на уровень-два выше, а если его нет — установленный Python, в котором есть библиотека бота (python-telegram-bot, aiogram или pyTelegramBotAPI);
-- **переменные с токеном**, которые бот читает через `os.environ`/`getenv` (например `BOT_TOKEN`).
+- **the entry file**: `bot.py`, `main.py`, `app.py`, `run.py`, a package with `__main__.py` (started as `-m bot.main`), or a file that calls `run_polling`/`start_polling`;
+- **Python**: a `venv`/`.venv` in the bot's folder or one or two levels up; if there isn't one, an installed Python that has the bot's library (python-telegram-bot, aiogram or pyTelegramBotAPI);
+- **token variables** the bot reads through `os.environ`/`getenv` (e.g. `BOT_TOKEN`).
 
-Впишите токен в поле **Переменные** (по одной на строку: `ИМЯ=значение`) и нажмите **Проверить токен**. Переменные из `.env` в папке бота подхватываются сами, а пустое поле не затирает значение из `.env`. Если в выбранном Python нет библиотеки бота, кнопка **Установить зависимости** выполнит `pip install -r requirements.txt` в отдельном окне.
+Enter the token in **Variables** (one per line: `NAME=value`) and click **Check token**. Variables from `.env` in the bot's folder are picked up automatically, and an empty field doesn't override the value from `.env`. If the chosen Python doesn't have the bot's library, **Install dependencies** runs `pip install -r requirements.txt` in a separate window.
 
-### Трей
+### Settings
 
-- Крестик не закрывает менеджер, а сворачивает его в трей (иконка у часов). Боты продолжают работать.
-- Иконка цветная, если работает хотя бы один бот, и обесцвеченная, если все остановлены. Подсказка при наведении: «запущено N из M».
-- Клик по иконке открывает окно. В меню по правому клику:
-  - список ботов: галочка означает, что бот запущен, клик запускает или останавливает его;
-  - **Запустить все** и **Остановить все**;
-  - **Выход**.
-- При **Выходе** менеджер спрашивает, что делать с ботами: остановить их или оставить работать в фоне. Если оставить, при следующем открытии менеджер снова их увидит.
-- Второй экземпляр менеджера не запускается: появится сообщение, что он уже открыт.
+**⚙ Settings** chooses the interface language: **English** (the default) or **Русский**. The change applies right away, to the window and the tray menu, and is saved in `settings.json` next to the exe.
 
-### Логи
+### Tray
 
-Всё, что бот выводит, пишется в `logs\<имя>-<id>.log` рядом с exe. Менеджер добавляет туда свои строки: когда бот запущен, остановлен или завершился сам и с каким кодом.
+- The close button doesn't quit the manager, it minimizes it to the tray (the icon next to the clock). The bots keep running.
+- The icon is in color while at least one bot is running and grayed out when all are stopped. Hover over it to see "N of M running".
+- Click the icon to open the window. The right-click menu has:
+  - the bot list: a check mark means the bot is running, a click starts or stops it;
+  - **Start all** and **Stop all**;
+  - **Exit**.
+- On **Exit** the manager asks what to do with the bots: stop them, or leave them running in the background. If you leave them, the manager sees them again the next time it opens.
+- Only one copy of the manager runs at a time: starting a second one shows a message that it's already open.
 
-## Сборка BotManager.exe
+### Logs
 
-Запустите `.\build.ps1`. Он ставит PyInstaller и зависимости в Python 3.13 (`py -3.13`), делает `build\icon.ico` из `assets\icon.png`, кладёт иконку внутрь exe и пишет `dist\BotManager.exe` — один файл, который работает без Python. Перед сборкой закройте запущенный `BotManager.exe`, иначе Windows не даст его перезаписать.
+Everything a bot prints goes to `logs\<name>-<id>.log` next to the exe. The manager adds its own lines there: when the bot was started, stopped, or exited on its own and with what code.
 
-## Структура проекта
+## Building BotManager.exe
+
+Run `.\build.ps1`. It installs PyInstaller and the dependencies into Python 3.13 (`py -3.13`), makes `build\icon.ico` from `assets\icon.png`, bundles the icon into the exe and writes `dist\BotManager.exe`, a single file that runs without Python. Close a running `BotManager.exe` first, or Windows won't let the build overwrite it.
+
+## Project structure
 
 ```
-app.py             окно (Tkinter): список ботов, лог, добавление и настройки бота
-core.py            ядро: bots.json, запуск и остановка процессов, автоопределение, проверка токена
-tray.py            иконка в трее (pystray) и её меню
-assets/icon.png    иконка приложения
-build.ps1          собирает dist\BotManager.exe с PyInstaller
-requirements.txt   зависимости для запуска из исходников
+app.py             window (Tkinter): bot list, log, Settings, adding and editing a bot
+core.py            core: bots.json, starting and stopping processes, auto-detection, token check
+i18n.py            interface strings in English and Russian, language saved in settings.json
+tray.py            tray icon (pystray) and its menu
+assets/icon.png    app icon
+build.ps1          builds dist\BotManager.exe with PyInstaller
+requirements.txt   dependencies for running from source
 ```
 
-## Ограничения
+## Limitations
 
-- Только Windows: процессы запускаются с флагами Windows, а venv ищется в `Scripts\python.exe`.
-- Токены хранятся в `bots.json` открытым текстом. Не выкладывайте этот файл в общий доступ (в `.gitignore` он уже исключён).
-- Ботов запускает сам менеджер: бот, запущенный вручную из консоли, в списке как работающий не появится. Тот же токен в двух местах даст ошибку 409.
-- Боты не запускаются автоматически при старте Windows.
+- Windows only: processes are started with Windows flags, and a venv is looked up in `Scripts\python.exe`.
+- Tokens are stored in `bots.json` as plain text. Don't share this file (it's already excluded in `.gitignore`).
+- Only bots started by the manager are tracked: a bot started by hand from a console won't show as running. The same token in two places gives error 409.
+- Bots don't start automatically when Windows starts.

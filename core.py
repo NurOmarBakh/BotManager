@@ -17,6 +17,9 @@ from typing import Dict, List, Optional
 
 import psutil
 
+import i18n
+from i18n import t
+
 NO_WINDOW = 0x08000000          # CREATE_NO_WINDOW
 NEW_GROUP = 0x00000200          # CREATE_NEW_PROCESS_GROUP
 NEW_CONSOLE = 0x00000010        # CREATE_NEW_CONSOLE
@@ -37,6 +40,8 @@ def app_dir() -> Path:
 DATA = app_dir()
 CONFIG = DATA / "bots.json"
 LOGS = DATA / "logs"
+SETTINGS = DATA / "settings.json"
+i18n.load(SETTINGS)
 
 
 @dataclass
@@ -294,7 +299,7 @@ def check_token(token: str) -> dict:
             desc = str(e.code)
         return {"ok": False, "error": desc}
     except Exception as e:  # нет сети и т.п.
-        return {"ok": False, "error": f"нет связи: {type(e).__name__}", "network": True}
+        return {"ok": False, "error": t("no_network", err=type(e).__name__), "network": True}
 
 
 # ---------- менеджер ----------
@@ -356,27 +361,26 @@ class Manager:
             self.exit_codes[bot.id] = code
             bot.pid = bot.started = None
             self.save()
-            self._log_line(bot, f"процесс завершился сам (код {code if code is not None else '?'})")
+            self._log_line(bot, t("l_exited", code=code if code is not None else "?"))
         return "crashed" if bot.id in self.exit_codes else "stopped"
 
     def problems(self, bot: Bot) -> List[str]:
         out = []
         folder = Path(bot.folder)
         if not folder.is_dir():
-            out.append(f"Папка не найдена: {bot.folder}")
+            out.append(t("p_folder", path=bot.folder))
         else:
             f = entry_file(folder, bot.entry)
             if not f or not f.is_file():
-                out.append(f"Файл запуска не найден: {bot.entry or '(не указан)'}")
+                out.append(t("p_entry", entry=bot.entry or t("p_entry_none")))
             if resolve_folder(folder)[0] != folder:
-                out.append("Выбрана папка-пакет: бота нужно запускать из папки проекта на уровень выше "
-                           "(в настройках нажмите «Исправить»)")
+                out.append(t("p_package"))
         if not bot.python or not Path(bot.python).is_file():
-            out.append("Не выбран Python (или файл не существует)")
+            out.append(t("p_python"))
         dotenv = read_dotenv(folder)
         empty = [k for k, v in bot.env.items() if not v.strip() and not dotenv.get(k)]
         if empty:
-            out.append("Не заполнено: " + ", ".join(empty))
+            out.append(t("p_empty", names=", ".join(empty)))
         return out
 
     def start(self, bot: Bot) -> None:
@@ -392,7 +396,7 @@ class Manager:
         env["PYTHONUNBUFFERED"] = "1"
         env["PYTHONIOENCODING"] = "utf-8"
         LOGS.mkdir(parents=True, exist_ok=True)
-        self._log_line(bot, f"запуск: {bot.python} {bot.entry}")
+        self._log_line(bot, t("l_start", cmd=f"{bot.python} {bot.entry}"))
         with open(bot.log_path, "ab") as log:
             p = subprocess.Popen([bot.python, "-u", *entry_args(bot.entry)], cwd=bot.folder, env=env,
                                  stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
@@ -424,7 +428,7 @@ class Manager:
                     x.kill()
                 except psutil.Error:
                     pass
-            self._log_line(bot, "остановлен")
+            self._log_line(bot, t("l_stopped"))
         popen = self._popen.pop(bot.id, None)
         if popen:
             try:
@@ -459,7 +463,7 @@ class Manager:
     def _log_line(self, bot: Bot, msg: str) -> None:
         LOGS.mkdir(parents=True, exist_ok=True)
         with open(bot.log_path, "a", encoding="utf-8") as f:
-            f.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} [менеджер] {msg} ===\n")
+            f.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} [manager] {msg} ===\n")
 
 
 def install_requirements(bot: Bot) -> None:

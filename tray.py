@@ -9,6 +9,8 @@ import pystray
 from PIL import Image, ImageDraw, ImageEnhance
 from pystray import Menu, MenuItem as Item
 
+from i18n import t
+
 if TYPE_CHECKING:
     from app import App
 
@@ -56,21 +58,21 @@ class Tray:
         return lambda icon, item: self.app.q.put(("call", None, (fn, args)))
 
     def _items(self):
-        yield Item("Открыть окно", self._call(self.app.show_window), default=True)
+        yield Item(t("tray_open"), self._call(self.app.show_window), default=True)
         yield Menu.SEPARATOR
         if self.snapshot:
             for bot_id, name, running in self.snapshot:
                 yield Item(name, self._call(self.app.toggle_bot, bot_id), checked=lambda item, r=running: r)
         else:
-            yield Item("Ботов пока нет", None, enabled=False)
+            yield Item(t("tray_no_bots"), None, enabled=False)
         yield Menu.SEPARATOR
-        yield Item("Запустить все", self._call(self.app.start_all))
-        yield Item("Остановить все", self._call(self.app.stop_all))
+        yield Item(t("start_all"), self._call(self.app.start_all))
+        yield Item(t("stop_all"), self._call(self.app.stop_all))
         yield Menu.SEPARATOR
-        yield Item("Выход", self._call(self.app.quit_app))
+        yield Item(t("exit"), self._call(self.app.quit_app))
 
-    def update(self, snapshot: Snapshot) -> None:
-        if snapshot == self.snapshot:
+    def update(self, snapshot: Snapshot, force: bool = False) -> None:
+        if snapshot == self.snapshot and not force:
             return
         self.snapshot = snapshot
         running = sum(r for _, _, r in snapshot)
@@ -78,8 +80,12 @@ class Tray:
         if active != self._active:
             self._active = active
             self.icon.icon = make_icon(active)
-        self.icon.title = f"Bot Manager — запущено {running} из {len(snapshot)}"
+        self.icon.title = t("tray_title", running=running, n=len(snapshot))
         self.icon.update_menu()
+
+    def relabel(self) -> None:
+        """После смены языка: подсказка и меню на новом языке."""
+        self.update(self.snapshot, force=True)
 
     def notify(self, text: str) -> None:
         try:
