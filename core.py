@@ -54,6 +54,7 @@ class Bot:
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:8])
     pid: Optional[int] = None
     started: Optional[float] = None   # create_time процесса: защищает от чужого процесса с тем же PID
+    autostart: bool = False           # запускать при открытии менеджера
 
     @property
     def log_path(self) -> Path:
@@ -459,6 +460,10 @@ class Manager:
         if size > nbytes:
             text = text.split("\n", 1)[-1]
         return text
+
+    def log_note(self, bot: Bot, msg: str) -> None:
+        """Служебная строка менеджера в логе бота."""
+        self._log_line(bot, msg)
 
     def _log_line(self, bot: Bot, msg: str) -> None:
         LOGS.mkdir(parents=True, exist_ok=True)

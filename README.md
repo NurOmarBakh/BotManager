@@ -51,6 +51,8 @@ Click **＋ Add bot** and choose the bot's folder. The manager detects:
 
 Enter the token in **Variables** (one per line: `NAME=value`) and click **Check token**. Variables from `.env` in the bot's folder are picked up automatically, and an empty field doesn't override the value from `.env`. If the chosen Python doesn't have the bot's library, **Install dependencies** runs `pip install -r requirements.txt` in a separate window.
 
+Tick **Start when the manager starts** and the bot starts every time the manager opens (bots that are already running are left alone). Together with **Start with Windows** in **⚙ Settings**, this starts your bots when you sign in. If a bot can't start, you get one notification and the reason is written to its log.
+
 ### Settings
 
 - **Language**: **English** (the default) or **Русский**. The change applies right away, to the window and the tray menu, and is saved in `settings.json` next to the exe.
@@ -93,4 +95,4 @@ requirements.txt   dependencies for running from source
 - Windows only: processes are started with Windows flags, and a venv is looked up in `Scripts\python.exe`.
 - Tokens are stored in `bots.json` as plain text. Don't share this file (it's already excluded in `.gitignore`).
 - Only bots started by the manager are tracked: a bot started by hand from a console won't show as running. The same token in two places gives error 409.
-- The manager can start with Windows, but the bots themselves don't start automatically: start them from the tray menu.
+- A bot that crashes isn't restarted automatically.

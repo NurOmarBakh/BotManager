@@ -76,6 +76,7 @@ class App(tk.Tk):
         self.update_log(force=True)
         for b in self.mgr.bots:
             self.check_token_async(b)
+        self.after(300, self.autostart_bots)
         self.after(150, self._poll)
         self.after(1000, self._tick)
 
@@ -398,6 +399,29 @@ class App(tk.Tk):
         if b:
             self._busy(self.mgr.restart, b)
 
+    def autostart_bots(self) -> None:
+        """При открытии менеджера запускает ботов с галочкой «Запускать вместе с менеджером».
+        Уже работающих (оставленных в фоне) не трогает. Ошибки не всплывают окнами по одной:
+        менеджер мог стартовать вместе с Windows в трей, поэтому одно общее уведомление."""
+        failed = []
+        for b in self.mgr.bots:
+            if not b.autostart or self.mgr.state(b) == "running":
+                continue
+            try:
+                self.mgr.start(b)
+                self.check_token_async(b)
+            except Exception as e:
+                failed.append(b.name)
+                self.mgr.log_note(b, t("l_autostart_failed", err=str(e).replace("\n", "; ")))
+        self.refresh()
+        self.update_log(force=True)
+        if failed:
+            text = t("autostart_bots_failed", names=", ".join(failed))
+            if self.tray and self.state() == "withdrawn":
+                self.tray.notify(text)
+            else:
+                messagebox.showwarning(t("app_title"), text, parent=self)
+
     def start_all(self) -> None:
         for b in self.mgr.bots:
             if self.mgr.state(b) != "running" and not self.mgr.problems(b):
@@ -625,8 +649,14 @@ class BotDialog(tk.Toplevel):
         self.lbl_token = ttk.Label(tok, text="")
         self.lbl_token.pack(side="left", padx=10)
 
+        self.v_autostart = tk.BooleanVar(value=bot.autostart)
+        ttk.Checkbutton(f, text=t("bot_autostart"), variable=self.v_autostart).grid(
+            row=8, column=1, columnspan=2, sticky="w", pady=(12, 0))
+        ttk.Label(f, style="Hint.TLabel", wraplength=560, justify="left",
+                  text=t("bot_autostart_hint")).grid(row=9, column=1, columnspan=2, sticky="w", pady=(2, 0))
+
         btns = ttk.Frame(f)
-        btns.grid(row=8, column=0, columnspan=3, sticky="e", pady=(16, 0))
+        btns.grid(row=10, column=0, columnspan=3, sticky="e", pady=(16, 0))
         ttk.Button(btns, text=t("cancel"), command=self.destroy).pack(side="right")
         ttk.Button(btns, text=t("add") if new else t("save"), command=self.ok).pack(side="right", padx=6)
 
@@ -759,6 +789,7 @@ class BotDialog(tk.Toplevel):
         b = self.bot
         self.changed_runtime = (b.folder, b.entry, b.python, b.env) != (folder, entry, py, env)
         b.name, b.folder, b.entry, b.python, b.env = name, folder, entry, py, env
+        b.autostart = self.v_autostart.get()
         self.result = b
         self.destroy()
 

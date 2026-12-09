@@ -118,6 +118,11 @@ STRINGS: Dict[str, tuple] = {
                  "Переменные из файла .env в папке бота подхватываются сами. "
                  "Значения хранятся в bots.json рядом с программой."),
     "check_token": ("Check token", "Проверить токен"),
+    "bot_autostart": ("Start when the manager starts", "Запускать вместе с менеджером"),
+    "bot_autostart_hint": ("Together with “Start with Windows” in ⚙ Settings, the bot starts when you sign in to Windows.",
+                           "Вместе с «Запускать вместе с Windows» в ⚙ Параметрах бот будет запускаться при входе в Windows."),
+    "autostart_bots_failed": ("Couldn't start automatically: {names}. See the log for details.",
+                              "Не удалось запустить автоматически: {names}. Подробности в логе."),
     "add": ("Add", "Добавить"),
     "all_files": ("All files", "Все файлы"),
     "pkg_inside": ("This is a package inside the “{root}” project, start it from there",
@@ -152,6 +157,7 @@ STRINGS: Dict[str, tuple] = {
     "p_empty": ("Not filled in: {names}", "Не заполнено: {names}"),
     "l_start": ("start: {cmd}", "запуск: {cmd}"),
     "l_stopped": ("stopped", "остановлен"),
+    "l_autostart_failed": ("autostart failed: {err}", "автозапуск не удался: {err}"),
     "l_exited": ("the process exited on its own (code {code})", "процесс завершился сам (код {code})"),
     "no_network": ("no connection: {err}", "нет связи: {err}"),
 }
